@@ -4,7 +4,7 @@
   "description": "State synchronization layer that mirrors engineering resolution velocity to enterprise customers — tracks truth, not tickets.",
   "main": "src/server/server.js",
   "scripts": {
-    "start": "node ./src/server/server.js",
+    "start": "node index.js",
     "test": "node test/pipeline.test.js"
   },
   "dependencies": {
