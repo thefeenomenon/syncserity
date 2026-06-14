@@ -4,7 +4,7 @@ services:
     runtime: node
     plan: free
     buildCommand: npm install
-    startCommand: npm start
+    startCommand: node src/server/server.js
     envVars:
       - key: SYNTHESIS_MODE
         value: stub
