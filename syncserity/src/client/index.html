@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Syncserity — Resolver Console</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --base-0:#0A0A0C;--base-1:#111115;--panel:#16161C;--panel-2:#1E2430;--panel-3:#2C3545;
+    --line:#262630;--ink:#E8E9EE;--ink-dim:#8A8D99;--ink-faint:#5A5D69;
+    --pulse:#46E5B0;--pulse-dim:#1f7a60;--amber:#E5B546;--red:#E5586B;
+    --glow:0 0 0 1px rgba(255,255,255,0.04),0 8px 30px rgba(0,0,0,0.5);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:radial-gradient(1200px 600px at 80% -10%,rgba(70,229,176,0.06),transparent 60%),radial-gradient(900px 500px at 0% 110%,rgba(44,53,69,0.4),transparent 60%),var(--base-0);color:var(--ink);font-family:'IBM Plex Sans',sans-serif;min-height:100vh;-webkit-font-smoothing:antialiased;}
+  header{display:flex;align-items:center;justify-content:space-between;padding:22px 34px;border-bottom:1px solid var(--line);position:sticky;top:0;backdrop-filter:blur(12px);background:rgba(10,10,12,0.7);z-index:10;}
+  .brand{display:flex;align-items:baseline;gap:14px;}
+  .brand h1{font-family:'Fraunces',serif;font-weight:500;font-size:24px;letter-spacing:0.04em;}
+  .brand .tag{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--ink-faint);letter-spacing:0.18em;text-transform:uppercase;}
+  .chain-status{display:flex;align-items:center;gap:10px;font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--ink-dim);}
+  .chain-dot{width:8px;height:8px;border-radius:50%;background:var(--pulse);box-shadow:0 0 10px var(--pulse);}
+  .wrap{display:grid;grid-template-columns:1.15fr 1fr;gap:26px;padding:30px 34px 60px;max-width:1500px;margin:0 auto;position:relative;z-index:2;}
+  @media(max-width:1050px){.wrap{grid-template-columns:1fr;}}
+  .col-title{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:16px;display:flex;align-items:center;gap:10px;}
+  .col-title::after{content:'';flex:1;height:1px;background:var(--line);}
+  .map{background:linear-gradient(160deg,var(--panel) 0%,var(--base-1) 100%);border:1px solid var(--line);border-radius:16px;padding:26px;box-shadow:var(--glow);margin-bottom:26px;position:relative;overflow:hidden;}
+  .map h2{font-family:'Fraunces',serif;font-weight:500;font-size:18px;margin-bottom:4px;}
+  .map .sub{color:var(--ink-dim);font-size:13px;margin-bottom:24px;}
+  .node-track{display:flex;align-items:flex-start;gap:0;overflow-x:auto;padding:8px 0 4px;}
+  .node{display:flex;flex-direction:column;align-items:center;min-width:120px;position:relative;}
+  .node:not(:last-child)::after{content:'';position:absolute;top:13px;left:50%;width:100%;height:2px;background:linear-gradient(90deg,var(--pulse-dim),var(--line));z-index:0;}
+  .node-dot{width:28px;height:28px;border-radius:50%;background:var(--panel-2);border:2px solid var(--line);z-index:2;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--ink-dim);}
+  .node.complete .node-dot{background:rgba(70,229,176,0.12);border-color:var(--pulse);color:var(--pulse);}
+  .node.active .node-dot{border-color:var(--pulse);background:var(--base-0);}
+  .node-label{font-size:11px;color:var(--ink-dim);margin-top:10px;text-align:center;font-family:'IBM Plex Mono',monospace;letter-spacing:0.04em;}
+  .node.active .node-label{color:var(--ink);}
+  .pulse-wrap{display:flex;align-items:center;gap:14px;margin-top:26px;padding:16px 18px;background:var(--base-0);border:1px solid var(--line);border-radius:12px;}
+  .pulse-ring{position:relative;width:16px;height:16px;}
+  .pulse-ring .core{position:absolute;inset:4px;border-radius:50%;background:var(--pulse);box-shadow:0 0 12px var(--pulse);}
+  .pulse-ring .wave{position:absolute;inset:0;border-radius:50%;border:2px solid var(--pulse);animation:pulse 2.2s ease-out infinite;}
+  @keyframes pulse{0%{transform:scale(0.6);opacity:0.9;}100%{transform:scale(2.4);opacity:0;}}
+  .pulse-text{font-size:12.5px;color:var(--ink-dim);}
+  .pulse-text b{color:var(--pulse);font-family:'IBM Plex Mono',monospace;font-weight:500;}
+  .pub-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:12px;animation:rise 0.4s ease both;}
+  @keyframes rise{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+  .pub-card .meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+  .pub-card .meta .who{font-size:11px;color:var(--ink-faint);font-family:'IBM Plex Mono',monospace;}
+  .pub-card .text{font-size:14px;line-height:1.5;color:var(--ink);}
+  .hash{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--pulse-dim);margin-top:10px;word-break:break-all;display:flex;align-items:center;gap:6px;}
+  .hash::before{content:'\01F512';font-size:10px;}
+  .queue-card{background:linear-gradient(160deg,var(--panel-2),var(--panel));border:1px solid var(--panel-3);border-radius:14px;padding:20px;margin-bottom:16px;box-shadow:var(--glow);animation:rise 0.4s ease both;}
+  .queue-card .head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;}
+  .badge{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;padding:4px 8px;border-radius:6px;border:1px solid var(--line);color:var(--ink-dim);}
+  .badge.commit{color:var(--pulse);border-color:var(--pulse-dim);}
+  .badge.ci{color:var(--amber);border-color:rgba(229,181,70,0.4);}
+  .draft-box{background:var(--base-0);border:1px solid var(--line);border-radius:10px;padding:14px;font-size:14px;line-height:1.55;color:var(--ink);width:100%;resize:vertical;min-height:70px;font-family:'IBM Plex Sans',sans-serif;}
+  .draft-box:focus{outline:none;border-color:var(--pulse-dim);}
+  .redactions{margin:12px 0;display:flex;flex-wrap:wrap;gap:6px;}
+  .redaction{font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--red);background:rgba(229,88,107,0.08);border:1px solid rgba(229,88,107,0.25);padding:3px 8px;border-radius:6px;}
+  .liability{background:rgba(229,181,70,0.08);border:1px solid rgba(229,181,70,0.3);border-radius:8px;padding:10px 12px;margin:12px 0;font-size:12px;color:var(--amber);display:flex;gap:8px;align-items:center;}
+  .actions{display:flex;gap:10px;margin-top:14px;}
+  button{font-family:'IBM Plex Sans',sans-serif;font-size:13px;font-weight:500;border:none;border-radius:9px;padding:11px 18px;cursor:pointer;transition:all 0.18s;}
+  .btn-approve{background:var(--pulse);color:var(--base-0);flex:1;}
+  .btn-approve:hover:not(:disabled){filter:brightness(1.1);box-shadow:0 0 18px rgba(70,229,176,0.4);}
+  .btn-approve:disabled{background:var(--panel-3);color:var(--ink-faint);cursor:not-allowed;}
+  .btn-reject{background:transparent;color:var(--ink-dim);border:1px solid var(--line);}
+  .btn-reject:hover{color:var(--red);border-color:rgba(229,88,107,0.4);}
+  .lock-note{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--amber);margin-top:8px;}
+  .empty{text-align:center;color:var(--ink-faint);font-size:13px;padding:40px 0;font-family:'IBM Plex Mono',monospace;}
+  .sim-bar{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap;}
+  .sim-btn{background:var(--panel);border:1px solid var(--line);color:var(--ink-dim);font-family:'IBM Plex Mono',monospace;font-size:11px;padding:8px 12px;}
+  .sim-btn:hover{color:var(--ink);border-color:var(--pulse-dim);}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><h1>Syncserity</h1><span class="tag">Resolver Console</span></div>
+  <div class="chain-status"><span class="chain-dot" id="chainDot"></span><span id="chainText">Ledger verified</span></div>
+</header>
+<div class="wrap">
+  <section>
+    <div class="col-title">Resolution Map · Customer View</div>
+    <div class="map">
+      <h2>Incident INC-DEMO</h2>
+      <div class="sub">Live resolution trajectory mirrored to the customer dashboard.</div>
+      <div class="node-track" id="nodeTrack"></div>
+      <div class="pulse-wrap"><div class="pulse-ring"><div class="wave"></div><div class="core"></div></div>
+        <div class="pulse-text">The <b>Sync Pulse</b> — confirming active engineering momentum to the customer in real time.</div></div>
+    </div>
+    <div class="col-title">Published to Customer · Sealed</div>
+    <div id="published"><div class="empty">No published updates yet.</div></div>
+  </section>
+  <section>
+    <div class="col-title">Simulate Inbound Telemetry</div>
+    <div class="sim-bar">
+      <button class="sim-btn" onclick="simulate('clean')">&rarr; Clean commit</button>
+      <button class="sim-btn" onclick="simulate('secrets')">&rarr; Commit w/ leaked secrets</button>
+      <button class="sim-btn" onclick="simulate('liability')">&rarr; SLA-breach ticket</button>
+    </div>
+    <div class="col-title">Pending Approval · Human-in-the-Loop</div>
+    <div id="queue"><div class="empty">Queue empty. Fire a telemetry event above.</div></div>
+  </section>
+</div>
+<script>
+const API='';
+async function fetchState(){const r=await fetch(API+'/api/state');return r.json();}
+function nodeHtml(n,isLast){const cls=isLast?'node active':'node complete';return `<div class="${cls}"><div class="node-dot">${isLast?'\u25C9':'\u2713'}</div><div class="node-label">${n.label}</div></div>`;}
+async function render(){
+  const s=await fetchState();
+  const ok=s.chain.valid;
+  document.getElementById('chainDot').style.background=ok?'var(--pulse)':'var(--red)';
+  document.getElementById('chainDot').style.boxShadow=ok?'0 0 10px var(--pulse)':'0 0 10px var(--red)';
+  document.getElementById('chainText').textContent=ok?`Ledger verified · ${s.chain.length} sealed entries`:`\u26A0 Chain broken at #${s.chain.brokenAt}`;
+  const track=document.getElementById('nodeTrack');
+  const baseNodes=[{label:'Reported'},...s.nodes];
+  if(baseNodes.length===1)baseNodes.push({label:'In Progress',active:true});
+  track.innerHTML=baseNodes.map((n,i)=>nodeHtml(n,i===baseNodes.length-1)).join('');
+  const pub=document.getElementById('published');
+  pub.innerHTML=s.published.length?s.published.map(p=>`<div class="pub-card"><div class="meta"><span class="who">${p.approvedBy} · ${new Date(p.publishedAt).toLocaleTimeString()}</span></div><div class="text">${escapeHtml(p.draft)}</div><div class="hash">${p.ledgerHash.slice(0,32)}\u2026</div></div>`).join(''):'<div class="empty">No published updates yet.</div>';
+  const q=document.getElementById('queue');
+  q.innerHTML=s.pending.length?s.pending.map(renderQueueCard).join(''):'<div class="empty">Queue empty. Fire a telemetry event above.</div>';
+  s.pending.forEach(armLock);
+}
+function renderQueueCard(item){
+  const redactions=item.findings.length?`<div class="redactions">${item.findings.map(f=>`<span class="redaction">\u2298 ${f.label} \u00D7${f.count}</span>`).join('')}</div>`:'';
+  const liability=item.liabilityFlags.length?`<div class="liability">\u23F1 High-liability terms detected: ${item.liabilityFlags.join(', ')} — approval locked 3s.</div>`:'';
+  const lockNote=item.liabilityFlags.length?`<div class="lock-note" id="lock-${item.id}">Latency lock engaging\u2026</div>`:'';
+  return `<div class="queue-card" id="card-${item.id}"><div class="head"><span class="badge ${item.eventType}">${item.eventType}</span><span class="badge">${item.id}</span></div>${redactions}${liability}<textarea class="draft-box" id="draft-${item.id}">${escapeHtml(item.draft)}</textarea>${lockNote}<div class="actions"><button class="btn-approve" id="ok-${item.id}" onclick="approve('${item.id}')">Approve &amp; Seal</button><button class="btn-reject" onclick="reject('${item.id}')">Discard</button></div></div>`;
+}
+function armLock(item){
+  if(!item.liabilityFlags.length)return;
+  const btn=document.getElementById('ok-'+item.id);const note=document.getElementById('lock-'+item.id);
+  if(!btn)return;let t=3;btn.disabled=true;btn.textContent=`Locked (${t}s)`;
+  const iv=setInterval(()=>{t--;if(t<=0){clearInterval(iv);btn.disabled=false;btn.textContent='Approve & Seal';if(note)note.textContent='Lock released — verify before sealing.';}else{btn.textContent=`Locked (${t}s)`;}},1000);
+}
+async function approve(id){const edited=document.getElementById('draft-'+id).value;await fetch(API+'/api/approve/'+id,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({editedDraft:edited,resolver:'J. Feeny'})});render();}
+async function reject(id){await fetch(API+'/api/reject/'+id,{method:'POST'});render();}
+const SAMPLES={
+  clean:['github','push',{incidentId:'INC-DEMO',ref:'refs/heads/main',pusher:{name:'devops'},commits:[{message:'Patch retry logic in payment sync handler'}]}],
+  secrets:['github','push',{incidentId:'INC-DEMO',ref:'refs/heads/hotfix',pusher:{name:'devops'},commits:[{message:'fix: rotate api_key=sk_live_8842adef and update host db-01.internal (10.0.4.7), contact ops@acme.com'}]}],
+  liability:['jira','issue_updated',{incidentId:'INC-DEMO',user:{displayName:'support'},issue:{key:'SUP-417',fields:{status:{name:'Escalated'},summary:'Customer reports SLA breach during outage window'}}}],
+};
+async function simulate(kind){const [src,ev,body]=SAMPLES[kind];await fetch(API+`/webhook/${src}/${ev}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});render();}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+render();setInterval(render,4000);
+</script>
+</body>
+</html>

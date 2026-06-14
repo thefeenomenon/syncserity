@@ -1,0 +1,14 @@
+{
+  "name": "syncserity",
+  "version": "0.1.0",
+  "description": "State synchronization layer that mirrors engineering resolution velocity to enterprise customers — tracks truth, not tickets.",
+  "main": "src/server/server.js",
+  "scripts": {
+    "start": "node src/server/server.js",
+    "test": "node test/pipeline.test.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  },
+  "license": "MIT"
+}

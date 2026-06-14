@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: syncserity
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: SYNTHESIS_MODE
+        value: stub
